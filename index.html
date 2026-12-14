@@ -1,60 +1,600 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NeuroVision app</title>
-<meta name="claude:search" content="Home page of the NeuroVision smart glasses app. It explains what the glasses do and opens the live glasses app (camera view, memories album, chat with the glasses' assistant, activity) on the same Wi-Fi. Dark page with a large stylised eye, amber and cyan accents.">
+<meta name="theme-color" content="#0B0F1E">
+<meta name="claude:search" content="NeuroVision phone app v2: left-side training games (find it, star hunt, draw and copy), today's summary, left vs right progress, where's my stuff, caregiver alerts, reading history, memories album and a clinician report. Works on the phone alone or live with the glasses.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0B0F1E;--ink:#EEF1F8;--mut:#9AA3BD;--amb:#FFAA3C;--cy:#3DD6F5;--card:#141A33}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",Arial,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Red Hat Display",Arial,sans-serif;font-weight:800;line-height:1.05;margin:0}
-h1{font-size:clamp(36px,7vw,52px)}h2{font-size:26px;margin-bottom:12px}
-main{max-width:1100px;margin:auto;padding:0 18px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:62vh;padding:28px 0}
-.hero p{color:var(--mut);font-size:18px;max-width:34em}
-svg{width:100%;height:auto}
-.open{background:var(--card);border-radius:16px;padding:18px;margin-top:18px}
-label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
-input{width:100%;font:16px "Red Hat Text",Arial;padding:12px;border-radius:10px;border:1px solid #2a335a;background:#0B0F1E;color:var(--ink)}
-a.btn{display:block;text-align:center;margin-top:12px;padding:15px;border-radius:12px;background:var(--amb);color:#111;font-weight:600;text-decoration:none;font-size:18px}
-a.btn:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:20px 0 30px}
-.f{background:var(--card);border-radius:14px;padding:16px}.f b{display:block;color:var(--cy);margin-bottom:4px}
-ol{padding-left:20px;color:var(--mut)}ol b{color:var(--ink)}
-footer{color:var(--mut);font-size:13px;padding:24px 0 40px}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:340px;margin:auto}}
-</style></head><body><main>
-<section class="hero">
-<div><h1>NeuroVision</h1><p>Smart glasses that help you notice your left side again: they find things, read for you, warn you about obstacles and remember the important moments of your day.</p>
-<div class="open"><label for="addr">Your glasses' address (same Wi-Fi as the glasses)</label>
-<input id="addr" value="raspberrypi.local" autocomplete="off" inputmode="url">
-<a class="btn" id="go" href="http://raspberrypi.local:8080/app">Open my glasses</a></div></div>
-<svg viewBox="0 0 400 300" role="img" aria-label="NeuroVision eye logo">
-<defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0B0F1E"/><stop offset=".45" stop-color="#0B0F1E" stop-opacity="0"/></linearGradient>
-<radialGradient id="iris"><stop offset="0" stop-color="#3DD6F5"/><stop offset="1" stop-color="#1b6f87"/></radialGradient></defs>
-<path d="M20 150 Q200 20 380 150 Q200 280 20 150Z" fill="none" stroke="#FFAA3C" stroke-width="14"/>
-<circle cx="200" cy="150" r="62" fill="url(#iris)"/><circle cx="200" cy="150" r="24" fill="#0B0F1E"/><circle cx="216" cy="134" r="9" fill="#EEF1F8"/>
-<rect x="0" y="0" width="400" height="300" fill="url(#fade)"/>
-<path d="M60 150 l26 -18 v36z" fill="#FFAA3C"/></svg>
+:root{color-scheme:dark;--bg:#0B0F1E;--ink:#EEF1F8;--mut:#9AA3BD;--amb:#FFAA3C;--cy:#3DD6F5;--card:#141A33;--card2:#1C2446;--ok:#4ADE80;--bad:#FF6B6B;--line:#2a335a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",Arial,sans-serif}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom));overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",Arial,sans-serif;font-weight:800;line-height:1.1;margin:0}
+h1{font-size:28px}h2{font-size:22px;margin:22px 0 10px}h3{font-size:17px;margin-bottom:6px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(11,15,30,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header h1{flex:1;color:var(--amb);font-size:22px}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--mut);white-space:nowrap}
+.pill.on{background:#0f3b2a;color:var(--ok)}
+main{max-width:760px;margin:auto;padding:4px 14px 20px}
+section.tab{display:none}section.tab.on{display:block}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#10152b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bot button{flex:1;background:none;border:0;color:var(--mut);font:600 12px "Red Hat Text",Arial;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bot button span{font-size:22px;line-height:1}
+nav.bot button.on{color:var(--cy)}nav.bot button[hidden]{display:none}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
+.k{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.btn{display:block;width:100%;text-align:center;padding:14px;border-radius:12px;border:0;background:var(--amb);color:#111;font:600 17px "Red Hat Text",Arial;text-decoration:none;cursor:pointer;margin:6px 0}
+.btn.sec{background:var(--card2);color:var(--ink)}.btn.cy{background:var(--cy);color:#06202a}.btn.pur{background:#8A5CFF;color:#fff}
+.btn:disabled{opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+input,select,textarea{width:100%;font:16px "Red Hat Text",Arial;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;color:var(--mut);font-size:14px;margin:8px 0 4px}
+.game{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:14px;margin:10px 0;border:0;color:var(--ink);width:100%;text-align:left;font:inherit;cursor:pointer}
+.game .ico{font-size:40px;width:58px;height:58px;display:grid;place-items:center;background:var(--card2);border-radius:14px;flex:none}
+.game b{display:block;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--card);border-radius:14px;padding:12px}.kpi .v{font:800 28px "Red Hat Display",Arial}.kpi .l{color:var(--mut);font-size:13px}
+.ex{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#3a2a10;color:var(--amb);vertical-align:middle;margin-left:6px}
+.list>div{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.list>div:last-child{border:0}
+.list .em{font-size:28px;width:40px;text-align:center;flex:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.thumbs figure{margin:0;background:var(--card2);border-radius:10px;padding:6px;font-size:12px}
+.thumbs img{width:100%;border-radius:6px;display:block;background:#fff}
+.bar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;border-radius:5px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.sw input{width:auto;transform:scale(1.4)}
+svg{display:block;width:100%;height:auto}
+.hero{display:flex;gap:14px;align-items:center;margin:14px 0}.hero svg{width:110px;flex:none}
+/* game overlay */
+#play{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+#play.on{display:flex}
+.ptop{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#10152b}
+.ptop b{flex:1;font-size:18px}.ptop .x{background:var(--card2);color:var(--ink);border:0;border-radius:10px;font-size:18px;width:44px;height:44px}
+#pstat{font-size:14px;color:var(--mut)}
+#pbody{flex:1;position:relative;overflow:hidden}
+#gsay{padding:10px 14px 14px;font:600 18px "Red Hat Text",Arial;color:var(--cy);min-height:52px;text-align:center}
+.edgeL,.edgeR{position:absolute;top:0;bottom:0;width:22px;z-index:3;opacity:0;pointer-events:none;background:linear-gradient(90deg,var(--amb),transparent)}
+.edgeR{right:0;background:linear-gradient(270deg,var(--amb),transparent)}.edgeL{left:0}
+.flash{animation:fl .5s 4 alternate}@keyframes fl{from{opacity:0}to{opacity:1}}
+.board{position:absolute;inset:8px;display:grid;gap:6px}
+.cell{background:var(--card);border-radius:14px;border:0;font-size:min(11vw,52px);display:grid;place-items:center;color:var(--ink);padding:0;cursor:pointer}
+.cell.empty{background:transparent;pointer-events:none}
+.cell.good{background:#0f3b2a}.cell.wrong{animation:sh .3s}.cell.pulse{animation:pu .6s infinite alternate}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pu{from{box-shadow:0 0 0 0 var(--amb)}to{box-shadow:0 0 0 8px var(--amb)}}
+.split{position:absolute;inset:8px;display:grid;grid-template-rows:1fr auto;gap:10px}
+.split .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.split .pics div{background:var(--card);border-radius:16px;display:grid;place-items:center;font-size:min(26vw,120px)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{background:var(--card2);color:var(--ink);border:0;border-radius:12px;padding:14px 6px;font:600 17px "Red Hat Text",Arial}
+.star{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:6px;line-height:1;color:var(--amb);cursor:pointer}
+.star.hit{color:var(--ok);border-radius:50%;box-shadow:0 0 0 3px var(--ok)}
+.res{position:absolute;inset:0;overflow:auto;padding:16px;background:var(--bg);z-index:4}
+.big{font:800 54px "Red Hat Display",Arial;color:var(--amb);line-height:1}
+/* drawing */
+.dwrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:6px}
+.ref{flex:0 0 28%;display:flex;justify-content:center}.ref canvas{height:100%;aspect-ratio:1;background:#fff;border-radius:10px}
+.pad{flex:1;position:relative;display:flex;justify-content:center;align-items:center}
+.pad canvas{background:#fff;border-radius:12px;touch-action:none}
+.score{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:14px;padding:0 4px}
+.tools{display:flex;gap:6px}.tools button{flex:1;padding:12px 4px;border-radius:10px;border:0;background:var(--card2);color:var(--ink);font:600 15px "Red Hat Text",Arial}
+.tools button.go{background:var(--amb);color:#111}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 15px "Red Hat Text",Arial}
+.chips button.on{background:var(--cy);color:#06202a;border-color:var(--cy)}
+#live img{width:100%;border-radius:12px;background:#000;min-height:120px}
+.me{text-align:right;color:var(--cy)}
+#report{position:fixed;inset:0;z-index:30;background:#fff;color:#111;overflow:auto;display:none}
+#report.on{display:block}
+#report .in{max-width:780px;margin:auto;padding:20px}
+#report table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}#report td,#report th{border-bottom:1px solid #ddd;padding:6px;text-align:left}
+#report .nop{display:flex;gap:8px;margin:10px 0}#report .nop button{flex:1;padding:12px;border-radius:10px;border:0;background:#0B0F1E;color:#fff;font:600 15px Arial}
+@media print{#report .nop{display:none}body>*:not(#report){display:none!important}#report{position:static}}
+.toast{position:fixed;left:12px;right:12px;top:12px;z-index:40;background:#5a1a1a;color:#fff;border-radius:14px;padding:14px;font-weight:600;display:none}
+.toast.on{display:block}
+@media(prefers-reduced-motion:reduce){.flash,.cell.pulse,.cell.wrong{animation:none}.flash{opacity:1}}
+</style></head><body>
+<header><h1>NeuroVision</h1><span class="pill" id="conn">Phone only</span></header>
+<main>
+<!-- HOME -->
+<section class="tab on" id="t-home">
+ <div class="hero"><svg viewBox="0 0 400 300" aria-hidden="true"><defs><radialGradient id="iris"><stop offset="0" stop-color="#3DD6F5"/><stop offset="1" stop-color="#1b6f87"/></radialGradient></defs>
+ <path d="M20 150 Q200 20 380 150 Q200 280 20 150Z" fill="none" stroke="#FFAA3C" stroke-width="16"/><circle cx="200" cy="150" r="62" fill="url(#iris)"/><circle cx="200" cy="150" r="24" fill="#0B0F1E"/><path d="M60 150 l30 -20 v40z" fill="#FFAA3C"/></svg>
+ <div><h2 id="hello" style="margin:0 0 6px">Hello</h2><div class="k">Smart glasses and games that help you notice your left side again.</div></div></div>
+ <div class="card" id="todaymini"></div>
+ <button class="btn" data-go="games">Play a training game</button>
+ <div class="card" id="connbox"></div>
+ <h2>Settings</h2>
+ <div class="card">
+  <label for="sname">Name</label><input id="sname" autocomplete="off" placeholder="Your name">
+  <label for="svoice">Game voice</label><select id="svoice"><option value="auto">Glasses speaker when connected, else phone</option><option value="phone">Phone speaker</option><option value="off">No voice</option></select>
+  <div class="sw"><span>Show example data until real data exists</span><input type="checkbox" id="sdemo"></div>
+  <button class="btn sec" id="export">Download all my data (JSON)</button>
+  <button class="btn sec" id="wipe">Delete game results on this phone</button>
+ </div>
+ <p class="k">NeuroVision prototype, MCE 569 final project. Games and scores are training aids, not a medical diagnosis. Photos and memories stay on the glasses' own memory card.</p>
 </section>
-<h2>What the app does</h2>
-<div class="grid" id="feat"></div>
-<h2>Put it on your phone</h2>
-<ol><li><b>Turn on the glasses</b> and connect your phone to the same Wi-Fi or hotspot.</li>
-<li>Press <b>Open my glasses</b>. If it does not open, type the number the glasses' Pi shows (for example 192.168.1.201) in the box.</li>
-<li>In your browser menu choose <b>Add to Home screen</b>: NeuroVision then opens like an app.</li></ol>
-<footer>NeuroVision prototype, MCE 569 final project. Photos and memories stay on the glasses' own memory card.</footer>
+
+<!-- LIVE (only when opened from the glasses) -->
+<section class="tab" id="t-live">
+ <div id="live"><img id="cam" alt="What the glasses see"></div>
+ <div class="card"><span class="k">Glasses say</span><div id="said">-</div><div class="k" id="st">-</div></div>
+ <div class="row"><button class="btn" data-act="talk">Talk to the glasses</button><button class="btn" data-act="leftscan">What's on my left?</button></div>
+ <div class="row"><button class="btn" data-act="read">Read this for me</button><button class="btn pur" data-act="snapshot">Save a memory</button></div>
+ <h2>Ask</h2><div id="chat"></div>
+ <div class="row"><input id="q" placeholder="Ask anything..."><button class="btn cy" id="askb" style="flex:0 0 90px;margin:0">Ask</button></div>
+</section>
+
+<!-- GAMES -->
+<section class="tab" id="t-games">
+ <h2>Training games</h2>
+ <p class="k" id="gnote"></p>
+ <button class="game" data-game="find"><span class="ico">🔎</span><span><b>Find it</b><span class="k">The voice names a picture: find it. Includes "What do you see on your left?" questions. Help comes step by step if you miss the left side.</span></span></button>
+ <button class="game" data-game="stars"><span class="ico">⭐</span><span><b>Star hunt</b><span class="k">Tap every small star on the screen, left side and right side.</span></span></button>
+ <button class="game" data-game="draw"><span class="ico">🎨</span><span><b>Draw and copy</b><span class="k">Copy a clock, a house, a flower... with your finger. The score shows how much of each side you drew.</span></span></button>
+ <div class="card" id="drawopts">
+  <h3>Drawing picture</h3><div class="chips" id="tplchips"></div>
+  <h3 style="margin-top:12px">Mode</h3><div class="chips" id="modechips"><button data-m="copy" class="on">Copy (picture above)</button><button data-m="trace">Trace (picture under your finger)</button></div>
+ </div>
+ <h2>Last results</h2><div id="lastres"></div>
+</section>
+
+<!-- TODAY -->
+<section class="tab" id="t-today">
+ <h2>Today's summary</h2><div id="today"></div>
+ <h2>Reading history</h2><div class="card list" id="reads"></div>
+ <h2>Memories album</h2><div id="album"></div>
+</section>
+
+<!-- PROGRESS -->
+<section class="tab" id="t-prog">
+ <h2>Left vs right</h2>
+ <div class="kpis" id="pk"></div>
+ <div class="card"><h3>Last 7 days: how much you noticed on each side <span id="pex"></span></h3><div id="chart"></div>
+ <p class="k" id="pnote"></p></div>
+ <h2>All game results</h2><div id="hist"></div>
+</section>
+
+<!-- CAREGIVER -->
+<section class="tab" id="t-care">
+ <h2>Where's my stuff</h2><div class="card list" id="stuff"></div>
+ <h2>Caregiver alerts</h2>
+ <div class="card">
+  <div class="sw"><span>Alert me on this phone (SOS, close danger on the left, name called but no head turn)</span><input type="checkbox" id="salert"></div>
+  <p class="k" id="alertnote"></p>
+  <div class="list" id="alerts"></div>
+ </div>
+ <h2>Clinician report</h2>
+ <div class="card"><p class="k">A one-page weekly report for the therapist: game scores, left vs right, daily-life events and drawings. Print it, save it as PDF or share it.</p>
+ <button class="btn" id="openrep">Open weekly report</button></div>
+</section>
 </main>
-<script>{
-const F=[["Live view","See what the glasses see, with what the AI recognises and what it tells you."],
-["Ask anything","Talk or type: read this for me, where are my keys, what is on my left."],
-["Memories album","Important moments saved with a photo: things found, people met, text read."],
-["Safety alerts","Obstacles and people coming toward you, left side first."],
-["Activity","What happened today: searches, head turns, plate checks, alerts."]];
-document.getElementById('feat').innerHTML=F.map(f=>'<div class="f"><b>'+f[0]+'</b>'+f[1]+'</div>').join('');
-const a=document.getElementById('addr'),g=document.getElementById('go');
-const clean=v=>v.trim().replace(/^https?:\/\//,'').replace(/[:/].*$/,'')||'raspberrypi.local';
-const set=()=>{g.href='http://'+clean(a.value)+':8080/app'};
-try{const s=localStorage.getItem('nv-addr');if(s)a.value=s}catch(e){}
-set();a.addEventListener('input',()=>{set();try{localStorage.setItem('nv-addr',a.value)}catch(e){}});
-}</script></body></html>
+
+<nav class="bot" aria-label="Sections">
+ <button data-tab="home" class="on"><span>🏠</span>Home</button>
+ <button data-tab="live" id="nlive" hidden><span>👓</span>Live</button>
+ <button data-tab="games"><span>🎮</span>Games</button>
+ <button data-tab="today"><span>📅</span>Today</button>
+ <button data-tab="prog"><span>📈</span>Progress</button>
+ <button data-tab="care"><span>🤝</span>Caregiver</button>
+</nav>
+
+<div id="play" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+ <div class="ptop"><button class="x" id="quit" aria-label="Stop game">✕</button><b id="ptitle"></b><span id="pstat"></span></div>
+ <div id="pbody"></div>
+ <div id="gsay" aria-live="polite"></div>
+</div>
+<div id="report"><div class="in" id="repin"></div></div>
+<div class="toast" id="toast" role="alert"></div>
+
+<script>
+"use strict";
+/* ============ basics ============ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pct=x=>Math.round((x||0)*100);
+const DAY=864e5;
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+// LIVE = this page is served by the glasses' Pi (http://<pi>:8080/app). On GitHub Pages it runs on the phone alone.
+const QS=new URLSearchParams(location.search);
+const LIVE=QS.get('live')==='1'||(location.protocol==='http:'&&location.port==='8080');
+
+/* ============ storage ============ */
+let S={};
+try{S=JSON.parse(localStorage.getItem('nv2')||'{}')}catch(e){S={}}
+S.results=S.results||[];S.alerts=S.alerts||[];
+S.set=Object.assign({name:'',voice:'auto',demo:true,alerts:false,addr:'',tpl:'clock',mode:'copy',topic:''},S.set||{});
+try{if(!S.set.addr)S.set.addr=localStorage.getItem('nv-addr')||'raspberrypi.local'}catch(e){}
+if(!S.set.topic)S.set.topic='nv-'+Math.random().toString(36).slice(2,10);
+function save(){
+ for(let i=0;i<5;i++){try{localStorage.setItem('nv2',JSON.stringify(S));return}catch(e){
+  const r=S.results.find(r=>r.thumb);if(!r)return;delete r.thumb}}}   // phone storage full: drop the oldest drawing pictures first
+save();
+
+/* ============ glasses link ============ */
+async function api(path,body,ms=2500){
+ if(!LIVE)throw new Error('not live');
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(path,body===undefined?{signal:c.signal}:{method:'POST',body:JSON.stringify(body),signal:c.signal});
+  if(!r.ok)throw new Error(r.status);
+  return (r.headers.get('content-type')||'').includes('json')?r.json():r.text()}finally{clearTimeout(t)}}
+let gSay=null;   // null = not tried yet, true = glasses speak, false = glasses have no game voice yet
+let glassesOn=false;
+async function say(text,urgent){
+ const g=$('#gsay');if(g&&$('#play').classList.contains('on'))g.textContent=text;
+ if(S.set.voice==='off')return;
+ if(LIVE&&S.set.voice==='auto'&&gSay!==false){try{await api('/api/game/say',{text,urgent:!!urgent});gSay=true;return}catch(e){gSay=false}}
+ phoneSay(text)}
+function phoneSay(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+let hudT=0;
+function hud(o,force){if(!LIVE)return;const n=Date.now();if(!force&&n-hudT<700)return;hudT=n;api('/api/game/hud',o).catch(()=>{})}
+let AC=null;
+function tone(f=880,ms=120,type='sine',vol=.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+ms/1000);o.stop(AC.currentTime+ms/1000+.02)}catch(e){}}
+const ding=()=>{tone(880,120);setTimeout(()=>tone(1320,160),110)};
+const buzz=()=>tone(180,180,'square',.06);
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ============ tabs ============ */
+function tab(n){$$('nav.bot button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+n));
+ window.scrollTo(0,0);if(n==='prog')renderProgress();if(n==='today')renderToday();if(n==='care')renderCare();if(n==='games')renderGames();if(n==='home')renderHome()}
+$$('nav.bot button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)tab(g.dataset.go)});
+
+/* ============ example data (clearly marked) ============ */
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+function exampleResults(){const r=rng(7),out=[],now=Date.now();
+ for(let d=6;d>=0;d--){const base=now-d*DAY;const L=.42+(6-d)*.045+r()*.06,R=.88+r()*.08;
+  out.push({ex:1,game:'find',title:'Find it',t:base-3*36e5,L,R,score:(L+R)/2,rtL:2.9-(6-d)*.15,rtR:1.4+r()*.2,n:10});
+  if(d%2===0)out.push({ex:1,game:'draw',title:'Draw: Clock',tpl:'clock',t:base-2*36e5,L:L-.05,R:R-.03,score:(L+R)/2-.04,acc:.8,missing:['8','9','10'].slice(0,Math.max(0,3-((6-d)>>1)))});
+  if(d%3===0)out.push({ex:1,game:'stars',title:'Star hunt',t:base-1*36e5,L:L+.04,R:Math.min(1,R+.04),score:(L+R)/2})}
+ return out.map(o=>(o.ai=(o.R-o.L)/(o.R+o.L||1),o))}
+const EX_EVENTS=()=>{const t=midnight();return[
+ {t:t+8.2*36e5,kind:'meal_start'},{t:t+8.3*36e5,kind:'meal_cue',side:'left'},{t:t+13*36e5,kind:'meal_start'},{t:t+13.2*36e5,kind:'meal_cup',side:'left'},
+ {t:t+9*36e5,kind:'read_text',text:'Paracetamol 500 mg. Take 1 tablet every 6 hours. Do not take more than 4 tablets in 24 hours.'},
+ {t:t+11*36e5,kind:'read_text',text:'Appointment: Monday 21 December, 10:30, physiotherapy, 2nd floor.'},
+ {t:t+15.5*36e5,kind:'read_text',text:'Bus 15, Hamra. Next bus in 6 minutes.'},
+ {t:t+10*36e5,kind:'head_turn',side:'left',latency_s:2.1},{t:t+12*36e5,kind:'head_turn',side:'left',latency_s:3.4},{t:t+14*36e5,kind:'no_turn',side:'left',reason:'name'},{t:t+16*36e5,kind:'head_turn',side:'right',latency_s:1.2},
+ {t:t+10.5*36e5,kind:'hazard',side:'left',level:2,label:'chair'},{t:t+12.5*36e5,kind:'wall_left',side:'left'},{t:t+15*36e5,kind:'hazard',side:'left',level:3,label:'door'},
+ {t:t+9.5*36e5,kind:'face_seen',side:'left',name:'Maya'},{t:t+17*36e5,kind:'face_seen',side:'right',name:'Karim'}]};
+const EX_STUFF=()=>{const n=Date.now()/1000;return{keys:{t:n-2.1*3600,x:-.5,ref:'dining table'},'cell phone':{t:n-.4*3600,x:.2,ref:'couch'},glasses:{t:n-5*3600,x:-.1,ref:'book'},cup:{t:n-1.2*3600,x:-.7,ref:'laptop'},remote:{t:n-26*3600,x:.6,ref:'tv'}}};
+const EMO={keys:'🔑',key:'🔑','cell phone':'📱',phone:'📱',glasses:'👓',cup:'☕',remote:'📺',wallet:'👛',book:'📕',bottle:'🧴',handbag:'👜',backpack:'🎒',umbrella:'☂️',scissors:'✂️',laptop:'💻',mouse:'🖱️',clock:'⏰',person:'🧑',chair:'🪑',bowl:'🥣'};
+
+/* ============ live data from the glasses ============ */
+let LV={events:[],memory:null,snaps:null,state:null};
+async function pullLive(){if(!LIVE)return;
+ try{const s=await api('/api/state');LV.state=s;glassesOn=!!s.glasses;
+  let ev=null;try{ev=await api('/api/events?since='+Math.floor(midnight()/1000))}catch(e){}
+  const raw=(Array.isArray(ev)?ev:(s.events||[])).map(e=>Object.assign({},e,{t:e.t*1000}));
+  const seen=new Set(LV.events.map(e=>e.t+e.kind));raw.forEach(e=>{if(!seen.has(e.t+e.kind))LV.events.push(e)});
+  LV.events=LV.events.filter(e=>e.t>=midnight()).sort((a,b)=>a.t-b.t).slice(-2000);
+  checkAlerts(raw)}catch(e){glassesOn=false}
+ $('#conn').textContent=LIVE?(glassesOn?'Glasses connected':'Glasses app (glasses off)'):'Phone only';$('#conn').classList.toggle('on',LIVE&&glassesOn)}
+async function getMemory(){if(LIVE){try{return{d:await api('/api/memory'),ex:0}}catch(e){}}return S.set.demo?{d:EX_STUFF(),ex:1}:{d:{},ex:0}}
+async function getSnaps(){if(LIVE){try{return{d:await api('/api/snapshots'),ex:0}}catch(e){}}return{d:[],ex:0}}
+function todayEvents(){if(LIVE&&LV.events.length)return{d:LV.events,ex:0};return S.set.demo?{d:EX_EVENTS(),ex:1}:{d:[],ex:0}}
+
+/* ============ alerts ============ */
+const ALERT_RULES=[[e=>e.kind==='help','SOS: help button pressed'],[e=>e.kind==='hazard'&&e.side==='left'&&(e.level||0)>=3,e=>'Close danger on the left: '+(e.label||'obstacle')],
+ [e=>e.kind==='no_turn'&&/name/.test(e.reason||''),'Name called, no head turn']];
+let alertStart=Date.now();
+function checkAlerts(evs){for(const e of evs){if(e.t<alertStart)continue;for(const [f,m] of ALERT_RULES){if(f(e)){const msg=typeof m==='function'?m(e):m;
+ if(S.alerts.some(a=>a.t===e.t&&a.msg===msg))continue;S.alerts.unshift({t:e.t,msg});S.alerts=S.alerts.slice(0,50);save();
+ if(S.set.alerts){toast(msg);vib([300,100,300]);tone(660,300,'square',.1);try{if(Notification.permission==='granted')navigator.serviceWorker?.getRegistration?.().then(r=>r?r.showNotification('NeuroVision',{body:msg}):new Notification('NeuroVision',{body:msg})).catch(()=>{})}catch(e){}}}}}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),6000)}
+
+/* ============ HOME ============ */
+function renderHome(){
+ $('#hello').textContent='Hello'+(S.set.name?' '+S.set.name:'');
+ const res=S.results.filter(r=>r.t>=midnight());
+ const ev=todayEvents();
+ $('#todaymini').innerHTML='<h3>Today'+(ev.ex&&!res.length?'<span class="ex">Example</span>':'')+'</h3><div class="k">'+
+  (res.length?res.length+' game'+(res.length>1?'s':'')+' played, left side score '+pct(avg(res.map(r=>r.L)))+'%':'No game played yet today.')+
+  ' '+summaryLine(ev.d)+'</div>';
+ const a=esc(S.set.addr);
+ $('#connbox').innerHTML=LIVE?'<h3>Glasses</h3><div class="k">This app is running from the glasses. Game voice and progress go through the glasses'+
+   (gSay===false?' (the glasses software has no game voice yet, so the phone speaks)':'')+'.</div>':
+  '<h3>Use with the glasses</h3><div class="k">All games work on this phone alone. To play with the glasses (voice in the glasses, score on the glasses display, results saved on the glasses), connect the phone to the same Wi-Fi and open:</div>'+
+  '<label for="addr">Glasses address</label><input id="addr" value="'+a+'" inputmode="url" autocomplete="off"><a class="btn cy" id="golive" href="#">Open my glasses</a>';
+ const ad=$('#addr');if(ad){const set=()=>{const v=ad.value.trim().replace(/^https?:\/\//,'').replace(/[:/].*$/,'')||'raspberrypi.local';$('#golive').href='http://'+v+':8080/app';S.set.addr=ad.value;save();try{localStorage.setItem('nv-addr',ad.value)}catch(e){}};ad.oninput=set;set()}
+ $('#sname').value=S.set.name;$('#svoice').value=S.set.voice;$('#sdemo').checked=!!S.set.demo}
+$('#sname').oninput=e=>{S.set.name=e.target.value.trim().slice(0,30);save();$('#hello').textContent='Hello'+(S.set.name?' '+S.set.name:'')};
+$('#svoice').onchange=e=>{S.set.voice=e.target.value;save()};
+$('#sdemo').onchange=e=>{S.set.demo=e.target.checked;save();renderHome()};
+$('#wipe').onclick=()=>{if(confirm('Delete all game results saved on this phone?')){S.results=[];save();renderHome()}};
+$('#export').onclick=()=>download('neurovision_data_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({results:S.results,alerts:S.alerts,events:LV.events},null,1),'application/json');
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const avg=a=>{a=a.filter(x=>typeof x==='number'&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:0};
+function summaryLine(ev){const c=k=>ev.filter(e=>e.kind===k).length;const parts=[];
+ if(c('meal_start'))parts.push(c('meal_start')+' meal'+(c('meal_start')>1?'s':''));if(c('read_text'))parts.push(c('read_text')+' things read');
+ const ht=ev.filter(e=>e.kind==='head_turn'&&e.side==='left');if(ht.length)parts.push(ht.length+' left turns');return parts.length?'Glasses: '+parts.join(', ')+'.':''}
+
+/* ============ LIVE tab ============ */
+if(LIVE){$('#nlive').hidden=false;$('#cam').src='/stream.mjpg'}
+$$('[data-act]').forEach(b=>b.onclick=()=>api('/api/action',{action:b.dataset.act,label:''}).catch(()=>toast('Glasses not reachable')));
+$('#askb').onclick=async()=>{const q=$('#q'),t=q.value.trim();if(!t)return;q.value='';$('#chat').insertAdjacentHTML('beforeend','<div class="card me">'+esc(t)+'</div>');
+ try{const r=await api('/api/ask',{text:t},30000);$('#chat').insertAdjacentHTML('beforeend','<div class="card">'+esc(r.say||'(done)')+'</div>')}catch(e){$('#chat').insertAdjacentHTML('beforeend','<div class="card">Glasses not reachable.</div>')}};
+async function pollState(){if(!LIVE)return;const s=LV.state;if(!s||!s.mode)return;$('#said').textContent=s.mode.last_said||'-';const y=s.mode.head_yaw;
+ $('#st').textContent=(s.mode.task?(s.mode.task.label||s.mode.task.task)+': '+s.mode.task.state:'ready')+' | head '+(y==null?'-':Math.abs(y).toFixed(0)+' deg '+(y>2?'left':y<-2?'right':'straight'))}
+
+/* ============ GAMES list ============ */
+const TPLS={clock:'🕐 Clock',house:'🏠 House',flower:'🌼 Flower',butterfly:'🦋 Butterfly',face:'🙂 Face'};
+function renderGames(){
+ $('#gnote').textContent=LIVE?'Voice and score also go to the glasses.':'Playing on the phone alone: the phone speaks. Open the app from the glasses (Home) to use the glasses voice and display.';
+ $('#tplchips').innerHTML=Object.entries(TPLS).map(([k,v])=>'<button data-t="'+k+'" class="'+(S.set.tpl===k?'on':'')+'">'+v+'</button>').join('');
+ $$('#tplchips button').forEach(b=>b.onclick=()=>{S.set.tpl=b.dataset.t;save();renderGames()});
+ $$('#modechips button').forEach(b=>{b.classList.toggle('on',b.dataset.m===S.set.mode);b.onclick=()=>{S.set.mode=b.dataset.m;save();renderGames()}});
+ const last=S.results.slice(-4).reverse();
+ $('#lastres').innerHTML=last.length?last.map(resRow).join(''):'<div class="card k">No results yet. Play a game!</div>'}
+function resRow(r){return '<div class="card" style="display:flex;gap:12px;align-items:center">'+(r.thumb?'<img src="'+r.thumb+'" alt="" style="width:64px;border-radius:8px;background:#fff">':'<span style="font-size:34px">'+({find:'🔎',stars:'⭐',draw:'🎨'}[r.game]||'🎮')+'</span>')+
+ '<div style="flex:1"><b>'+esc(r.title)+'</b>'+(r.ex?'<span class="ex">Example</span>':'')+'<div class="k">'+new Date(r.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})+'</div>'+
+ '<div class="k">Left '+pct(r.L)+'% · Right '+pct(r.R)+'%</div></div><div class="big" style="font-size:30px">'+pct(r.score)+'%</div></div>'}
+$$('[data-game]').forEach(b=>b.onclick=()=>startGame(b.dataset.game));
+
+/* ============ game frame ============ */
+let RUN=null;
+function openPlay(title){RUN={on:true,timers:[]};$('#ptitle').textContent=title;$('#pstat').textContent='';$('#gsay').textContent='';$('#pbody').innerHTML='';$('#play').classList.add('on');document.body.style.overflow='hidden';
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}return RUN}
+function closePlay(){if(RUN){RUN.on=false;RUN.timers.forEach(clearTimeout);RUN.cleanup&&RUN.cleanup()}RUN=null;$('#play').classList.remove('on');document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}hud({clear:true},true);renderGames()}
+$('#quit').onclick=closePlay;
+function later(run,ms,f){const h=setTimeout(()=>{if(run.on)f()},ms);run.timers.push(h);return h}
+function edge(side){const b=$('#pbody');let el=b.querySelector('.edge'+side);if(!el){el=document.createElement('div');el.className='edge'+side;b.appendChild(el)}el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function startGame(g){if(g==='find')gameFind();else if(g==='stars')gameStars();else gameDraw(S.set.tpl,S.set.mode)}
+function finishResult(R){R.ai=(R.R-R.L)/((R.R+R.L)||1);S.results.push(R);S.results=S.results.slice(-300);save();
+ if(LIVE){const {thumb,...small}=R;api('/api/game/result',Object.assign(small,{thumb:R.thumb||''}),5000).catch(()=>{})}
+ hud({title:R.title,pct:pct(R.score),left:pct(R.L),right:pct(R.R),done:true},true)}
+function showResult(R,extra=''){const msg=R.L<R.R-.2?'Your left side needs more attention. Try starting on the left next time.':R.score>.85?'Excellent work!':'Good work. Keep practising.';
+ say((R.score>.85?'Excellent! ':'Well done. ')+'Your score is '+pct(R.score)+' percent.'+(R.L<R.R-.2?' Remember to look to your left.':''));
+ const d=document.createElement('div');d.className='res';d.innerHTML='<div class="big">'+pct(R.score)+'%</div><p>'+msg+'</p>'+
+ '<div class="score" style="font-size:16px"><span>Left</span><div class="bar"><i style="width:'+pct(R.L)+'%;background:var(--amb)"></i></div><b>'+pct(R.L)+'%</b><span>Right</span><div class="bar"><i style="width:'+pct(R.R)+'%;background:var(--cy)"></i></div><b>'+pct(R.R)+'%</b></div>'+
+ extra+'<button class="btn" id="again">Play again</button><button class="btn sec" id="done">Back to games</button>';
+ $('#pbody').appendChild(d);$('#again').onclick=()=>{closePlay();startGame(R.game)};$('#done').onclick=closePlay}
+
+/* ============ GAME 1: Find it (+ "what do you see on your left?") ============ */
+const ITEMS=[['🍎','apple'],['☕','cup'],['🔑','key'],['📱','phone'],['📕','book'],['👓','glasses'],['⏰','clock'],['🍌','banana'],['⚽','ball'],['☂️','umbrella'],['🎩','hat'],['🚗','car'],['🐱','cat'],['🐶','dog'],['🌸','flower'],['👟','shoe'],['🔔','bell'],['🐟','fish'],['🍐','pear'],['🧸','teddy bear'],['✏️','pencil'],['🎈','balloon'],['🍞','bread'],['🥕','carrot']];
+async function gameFind(){const run=openPlay('Find it');const R={game:'find',title:'Find it',t:Date.now(),trials:[]};
+ const N=10;await say('Listen to the voice and tap the picture. Look everywhere, also on your left.');await sleep(2600);
+ // adaptive: more targets on the left when the left is missed more (closed loop)
+ for(let i=0;i<N&&run.on;i++){
+  const missL=R.trials.filter(t=>t.side==='L'&&(!t.ok||t.cue>0)).length,doneL=R.trials.filter(t=>t.side==='L').length||1;
+  const pLeft=Math.min(.8,.6+.2*missL/doneL);
+  const tr=(i%3===2)?await quizTrial(run,pLeft):await findTrial(run,pLeft,i);
+  if(!run.on)return;R.trials.push(tr);
+  $('#pstat').textContent=(i+1)+' / '+N+' · '+R.trials.filter(t=>t.ok).length+' found';await sleep(700)}
+ if(!run.on)return;
+ const sideStats=s=>{const T=R.trials.filter(t=>t.side===s);return{n:T.length,hit:T.filter(t=>t.ok&&t.cue===0).length,ok:T.filter(t=>t.ok).length,rt:avg(T.filter(t=>t.ok).map(t=>t.rt))}};
+ const l=sideStats('L'),r=sideStats('R');
+ // L / R = found WITHOUT any help, as a share of that side's targets
+ R.L=l.n?l.hit/l.n:0;R.R=r.n?r.hit/r.n:1;R.rtL=l.rt;R.rtR=r.rt;R.n=N;R.score=R.trials.filter(t=>t.ok).length/N*.5+(R.trials.filter(t=>t.ok&&t.cue===0).length/N)*.5;
+ R.help=R.trials.filter(t=>t.cue>0).length;finishResult(R);
+ showResult(R,'<div class="card"><div class="k">Found without help: left '+l.hit+'/'+l.n+', right '+r.hit+'/'+r.n+'<br>Average time: left '+(l.rt?l.rt.toFixed(1)+' s':'-')+', right '+(r.rt?r.rt.toFixed(1)+' s':'-')+'<br>Needed help: '+R.help+' times</div></div>')}
+function findTrial(run,pLeft,i){return new Promise(res=>{
+ const tall=innerHeight>innerWidth,cols=tall?4:6,rows=tall?5:4,half=cols/2;
+ const pool=shuffle(ITEMS.slice()),target=pool[0];const side=Math.random()<pLeft?'L':'R';
+ const cells=[...Array(cols*rows).keys()];const sideCells=cells.filter(c=>(c%cols<half)===(side==='L'));
+ const tc=sideCells[Math.random()*sideCells.length|0];
+ const nDis=Math.min(cols*rows-1,7+i);const others=shuffle(cells.filter(c=>c!==tc)).slice(0,nDis);
+ const map={};map[tc]=target;others.forEach((c,k)=>map[c]=pool[1+k%(pool.length-1)]);
+ const b=document.createElement('div');b.className='board';b.style.gridTemplateColumns='repeat('+cols+',1fr)';b.style.gridTemplateRows='repeat('+rows+',1fr)';
+ b.innerHTML=cells.map(c=>map[c]?'<button class="cell" data-c="'+c+'" aria-label="'+map[c][1]+'">'+map[c][0]+'</button>':'<div class="cell empty"></div>').join('');
+ $('#pbody').innerHTML='';$('#pbody').appendChild(b);
+ let cue=0,errs=0,done=false;const t0=performance.now();const name=target[1];const sw=side==='L'?'left':'right';
+ say('Find the '+name+'.');hud({title:'Find '+name,arrow:null},true);
+ const end=(ok)=>{if(done)return;done=true;const rt=(performance.now()-t0)/1000;res({type:'find',item:name,side,col:tc%cols,ok,rt,cue,errs})};
+ later(run,5000,()=>{if(done)return;cue=1;say('Look to your '+sw+'.')});
+ later(run,9000,()=>{if(done)return;cue=2;edge(side);vib(200);say('It is on your '+sw+' side.');hud({title:'Find '+name,arrow:sw},true)});
+ later(run,13000,()=>{if(done)return;cue=3;b.querySelector('[data-c="'+tc+'"]').classList.add('pulse');say('There, on the '+sw+'.')});
+ later(run,18000,()=>{if(done)return;say('Here it is. Let us try the next one.');b.querySelector('[data-c="'+tc+'"]').classList.add('good');later(run,1500,()=>end(false))});
+ b.onclick=e=>{const c=e.target.closest('.cell');if(!c||done)return;
+  if(+c.dataset.c===tc){c.classList.add('good');c.classList.remove('pulse');ding();vib(40);if(Math.random()<.4)say(['Well done!','Great!','Yes, that is it!'][Math.random()*3|0]);end(true)}
+  else{errs++;c.classList.remove('wrong');void c.offsetWidth;c.classList.add('wrong');buzz()}}
+ run.cleanup=()=>{done=true;res({type:'find',side,ok:false,rt:0,cue,errs})}})}
+function quizTrial(run,pLeft){return new Promise(res=>{
+ const pool=shuffle(ITEMS.slice());const Lp=pool[0],Rp=pool[1];const side=Math.random()<pLeft?'L':'R';const want=side==='L'?Lp:Rp,other=side==='L'?Rp:Lp;const sw=side==='L'?'left':'right';
+ const opts=shuffle([Lp,Rp,pool[2],pool[3]]);
+ const d=document.createElement('div');d.className='split';
+ d.innerHTML='<div class="pics"><div aria-label="left picture">'+Lp[0]+'</div><div aria-label="right picture">'+Rp[0]+'</div></div><div class="opts">'+opts.map(o=>'<button data-n="'+o[1]+'">'+o[1]+'</button>').join('')+'</div>';
+ $('#pbody').innerHTML='';$('#pbody').appendChild(d);
+ let cue=0,done=false,chose='';const t0=performance.now();
+ say('What do you see on your '+sw+'?');hud({title:'What is on your '+sw+'?',arrow:sw},true);
+ const end=ok=>{if(done)return;done=true;res({type:'quiz',item:want[1],side,ok,rt:(performance.now()-t0)/1000,cue,chose})};
+ later(run,7000,()=>{if(done)return;cue=Math.max(cue,1);edge(side);vib(200);say('Look at the '+sw+' picture.')});
+ later(run,15000,()=>{if(done)return;say('It was the '+want[1]+'.');later(run,1500,()=>end(false))});
+ d.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;
+  if(b.dataset.n===want[1]){b.style.background='var(--ok)';b.style.color='#111';ding();end(true)}
+  else{buzz();b.disabled=true;chose=b.dataset.n===other[1]?'other side':'wrong';cue=Math.max(cue,1);
+   if(b.dataset.n===other[1]){say('That one is on the '+(side==='L'?'right':'left')+'. Look further '+sw+'.');edge(side)}else say('Not that one. Look at the '+sw+' picture.')}};
+ run.cleanup=()=>{done=true;res({type:'quiz',side,ok:false,rt:0,cue})}})}
+
+/* ============ GAME 2: Star hunt (cancellation) ============ */
+function gameStars(){const run=openPlay('Star hunt');const body=$('#pbody');
+ const W=body.clientWidth,H=body.clientHeight;const cols=W>H?10:7,rows=W>H?7:10;
+ const cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([c,r]);
+ const leftCells=shuffle(cells.filter(([c])=>c+1<=cols/2)),rightCells=shuffle(cells.filter(([c])=>c>=cols/2)),midCells=cells.filter(([c])=>c<cols/2&&c+1>cols/2);
+ const nT=Math.min(9,Math.floor(Math.min(leftCells.length,rightCells.length)/2.2));
+ const items=[];const put=(cell,kind,s)=>{const [c,r]=cell;items.push({kind,s,x:(c+.2+Math.random()*.6)/cols,y:(r+.2+Math.random()*.6)/rows})};
+ leftCells.slice(0,nT).forEach(c=>put(c,'t','L'));rightCells.slice(0,nT).forEach(c=>put(c,'t','R'));
+ shuffle(leftCells.slice(nT).concat(rightCells.slice(nT),midCells)).slice(0,Math.round(nT*2.4)).forEach(c=>put(c,'d'));
+ const DIS=['★','🌙','●','▲','A','R','☁'];
+ const unit=Math.min(W/cols,H/rows);
+ body.innerHTML=items.map((it,i)=>{const big=it.kind==='d';const ch=big?DIS[i%DIS.length]:'★';const fs=it.kind==='t'?unit*.38:(ch==='★'?unit*.62:unit*.42);
+  return '<button class="star" data-i="'+i+'" style="left:'+it.x*100+'%;top:'+it.y*100+'%;font-size:'+fs+'px;'+(it.kind==='d'&&ch!=='★'?'color:var(--mut)':'')+'" aria-label="'+(it.kind==='t'?'small star':'other shape')+'">'+ch+'</button>'}).join('')+
+  '<button class="btn" id="sdone" style="position:absolute;right:10px;bottom:6px;width:auto;padding:10px 18px;z-index:3">Done</button>';
+ const R={game:'stars',title:'Star hunt',t:Date.now()};const t0=performance.now();let first=null,errs=0,hinted=false;const found={L:0,R:0},tot={L:nT,R:nT};
+ const upd=()=>{$('#pstat').textContent=(found.L+found.R)+' / '+(2*nT)+' stars';hud({title:'Star hunt',pct:Math.round((found.L+found.R)/(2*nT)*100),left:Math.round(found.L/nT*100),right:Math.round(found.R/nT*100)})};
+ upd();say('Tap every small star. Start on the left side.');
+ body.onclick=e=>{const b=e.target.closest('.star');if(!b)return;const it=items[+b.dataset.i];
+  if(it.kind==='t'){if(b.classList.contains('hit'))return;b.classList.add('hit');ding();const s=it.s;found[s]++;if(first===null)first=it.x;upd();
+   if(found.L+found.R===2*nT){say('You found all the stars!');later(run,900,fin)}}
+  else{errs++;buzz()}};
+ later(run,25000,()=>{if(found.L<found.R-1&&!hinted){hinted=true;edge('L');vib(200);say('Remember to check the left side.')}});
+ later(run,50000,()=>{if(found.L<nT&&found.R>=nT-1){edge('L');say('There are still stars on your left.')}});
+ const fin=()=>{if(!run.on||R.done)return;R.done=1;R.L=found.L/nT;R.R=found.R/nT;R.score=(found.L+found.R)/(2*nT);R.errs=errs;R.dur=(performance.now()-t0)/1000;R.start=first==null?null:(first<.5?'left':'right');
+  body.querySelectorAll('.star').forEach(b=>{const it=items[+b.dataset.i];if(it.kind==='t'&&!b.classList.contains('hit')){b.style.color='var(--bad)';b.style.boxShadow='0 0 0 3px var(--bad)';b.style.borderRadius='50%'}});
+  finishResult(R);later(run,1800,()=>showResult(R,'<div class="card k">Stars found: left '+found.L+'/'+nT+', right '+found.R+'/'+nT+'. Started on the '+(R.start||'-')+'. Wrong taps: '+errs+'. Time: '+Math.round(R.dur)+' s. Missed stars were shown in red.</div>'))};
+ $('#sdone').onclick=e=>{e.stopPropagation();fin()};later(run,120000,()=>{say('Time is up.');fin()})}
+
+/* ============ GAME 3: Draw and copy ============ */
+// Templates are lines in a 0..1 square. Each part has a name (for "missing: 9, 10") and points used for scoring.
+function arc(cx,cy,r,a0=0,a1=2*Math.PI,n=64){const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return p}
+function ell(cx,cy,rx,ry,rot=0,n=48){const p=[],c=Math.cos(rot),s=Math.sin(rot);for(let i=0;i<=n;i++){const a=2*Math.PI*i/n,x=rx*Math.cos(a),y=ry*Math.sin(a);p.push([cx+x*c-y*s,cy+x*s+y*c])}return p}
+const rect=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+const TEMPLATES={
+ clock:{name:'Clock',say:'Copy the clock. Draw the circle, all twelve numbers and the two hands.',parts(){const P=[{n:'circle',lines:[arc(.5,.5,.43,0,2*Math.PI,96)]}];
+  for(let h=1;h<=12;h++){const a=h/12*2*Math.PI-Math.PI/2,x=.5+.335*Math.cos(a),y=.5+.335*Math.sin(a);P.push({n:String(h),text:String(h),at:[x,y],lines:[arc(x,y,.04,0,2*Math.PI,10)]})}
+  const hand=(h,l)=>{const a=h/12*2*Math.PI-Math.PI/2;return[[.5,.5],[.5+l*Math.cos(a),.5+l*Math.sin(a)]]};
+  P.push({n:'short hand',lines:[hand(11,.19)]},{n:'long hand',lines:[hand(2,.28)]});return P}},
+ house:{name:'House',say:'Copy the house. Do not forget the windows and the tree.',parts(){return[
+  {n:'walls',lines:[rect(.3,.48,.82,.9)]},{n:'roof',lines:[[[.26,.48],[.56,.18],[.86,.48]]]},{n:'door',lines:[[[.5,.9],[.5,.7],[.62,.7],[.62,.9]]]},
+  {n:'left window',lines:[rect(.36,.56,.45,.65)]},{n:'right window',lines:[rect(.69,.56,.78,.65)]},{n:'chimney',lines:[[[.72,.36],[.72,.22],[.79,.22],[.79,.42]]]},
+  {n:'tree',lines:[arc(.13,.52,.09,0,2*Math.PI,40),[[.13,.61],[.13,.9]]]}]}},
+ flower:{name:'Flower',say:'Copy the flower: every petal and both leaves.',parts(){const P=[{n:'centre',lines:[arc(.5,.34,.07,0,2*Math.PI,32)]}];
+  for(let k=0;k<8;k++){const a=k/8*2*Math.PI;P.push({n:'petal '+(k+1),lines:[ell(.5+.16*Math.cos(a),.34+.16*Math.sin(a),.085,.045,a,32)]})}
+  P.push({n:'stem',lines:[[[.5,.43],[.5,.94]]]},{n:'left leaf',lines:[ell(.39,.72,.1,.035,-.5,32)]},{n:'right leaf',lines:[ell(.61,.64,.1,.035,.5,32)]});return P}},
+ butterfly:{name:'Butterfly',say:'Copy the butterfly: four wings, the body and the antennae.',parts(){return[
+  {n:'body',lines:[ell(.5,.52,.03,.22,0,32)]},{n:'left top wing',lines:[ell(.31,.38,.18,.12,-.35,40)]},{n:'right top wing',lines:[ell(.69,.38,.18,.12,.35,40)]},
+  {n:'left bottom wing',lines:[ell(.34,.67,.13,.1,.35,36)]},{n:'right bottom wing',lines:[ell(.66,.67,.13,.1,-.35,36)]},
+  {n:'antennae',lines:[[[.49,.31],[.42,.14]],[[.51,.31],[.58,.14]]]}]}},
+ face:{name:'Face',say:'Copy the face: both eyes, both ears, the nose and the mouth.',parts(){return[
+  {n:'head',lines:[arc(.5,.5,.36,0,2*Math.PI,80)]},{n:'left eye',lines:[arc(.37,.42,.05,0,2*Math.PI,20)]},{n:'right eye',lines:[arc(.63,.42,.05,0,2*Math.PI,20)]},
+  {n:'left ear',lines:[ell(.1,.5,.04,.09,0,24)]},{n:'right ear',lines:[ell(.9,.5,.04,.09,0,24)]},{n:'nose',lines:[[[.5,.45],[.46,.58],[.54,.58]]]},
+  {n:'mouth',lines:[arc(.5,.6,.15,.2*Math.PI,.8*Math.PI,24)]},{n:'left eyebrow',lines:[[[.31,.33],[.43,.32]]]},{n:'right eyebrow',lines:[[[.57,.32],[.69,.33]]]}]}}};
+function samplePts(lines,step){const out=[];for(const L of lines)for(let i=0;i<L.length-1;i++){const [x0,y0]=L[i],[x1,y1]=L[i+1],d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/step));for(let k=0;k<n;k++)out.push([x0+(x1-x0)*k/n,y0+(y1-y0)*k/n])}if(lines.length){const L=lines[lines.length-1];out.push(L[L.length-1])}return out}
+function prepTemplate(key){const T=TEMPLATES[key],parts=T.parts();const pts=[];
+ parts.forEach((p,pi)=>{const s=samplePts(p.lines,.012);const cx=avg(s.map(q=>q[0]));p.side=cx<.46?'L':cx>.54?'R':'C';p.np=s.length;s.forEach(q=>pts.push({x:q[0],y:q[1],pi,w:1/s.length}))});
+ return{T,parts,pts}}
+function drawTemplate(ctx,P,box,style){const [ox,oy,sz]=box;ctx.save();ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=style.color;ctx.lineWidth=style.w;ctx.fillStyle=style.color;
+ for(const p of P.parts){if(p.text){ctx.font='700 '+Math.round(sz*.075)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.text,ox+p.at[0]*sz,oy+p.at[1]*sz);continue}
+  for(const L of p.lines){ctx.beginPath();L.forEach(([x,y],i)=>i?ctx.lineTo(ox+x*sz,oy+y*sz):ctx.moveTo(ox+x*sz,oy+y*sz));ctx.stroke()}}ctx.restore()}
+// score = share of the template that has ink near it (each part weighs the same); left/right = same, for parts on each side
+function scoreDrawing(P,strokes,box,tol){const [ox,oy,sz]=box;const r=tol*sz,cell=r;const grid=new Map();let nInk=0;
+ for(const s of strokes)for(const [x,y] of s){nInk++;const k=Math.floor(x/cell)+','+Math.floor(y/cell);(grid.get(k)||grid.set(k,[]).get(k)).push([x,y])}
+ const near=(x,y)=>{const cx=Math.floor(x/cell),cy=Math.floor(y/cell);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const g=grid.get((cx+i)+','+(cy+j));if(g)for(const [a,b] of g)if((a-x)**2+(b-y)**2<=r*r)return true}return false};
+ const cov=P.parts.map(()=>0);const sideW={L:[0,0],R:[0,0]};const hit=[];
+ for(const p of P.pts){const X=ox+p.x*sz,Y=oy+p.y*sz,h=near(X,Y);hit.push(h);if(h)cov[p.pi]+=p.w;const s=p.x<.5?'L':'R';sideW[s][1]+=p.w;if(h)sideW[s][0]+=p.w}
+ // precision: share of ink close to the template (scribbles lower it)
+ const tg=new Map();for(const p of P.pts){const X=ox+p.x*sz,Y=oy+p.y*sz;const k=Math.floor(X/cell)+','+Math.floor(Y/cell);(tg.get(k)||tg.set(k,[]).get(k)).push([X,Y])}
+ let good=0;for(const s of strokes)for(const [x,y] of s){const cx=Math.floor(x/cell),cy=Math.floor(y/cell);let ok=false;for(let i=-1;i<=1&&!ok;i++)for(let j=-1;j<=1&&!ok;j++){const g=tg.get((cx+i)+','+(cy+j));if(g)for(const [a,b] of g)if((a-x)**2+(b-y)**2<=4*r*r){ok=true;break}}if(ok)good++}
+ const total=avg(cov.map(c=>Math.min(1,c)));
+ return{total,L:sideW.L[1]?sideW.L[0]/sideW.L[1]:0,R:sideW.R[1]?sideW.R[0]/sideW.R[1]:0,acc:nInk?good/nInk:0,cov,hit,missing:P.parts.filter((p,i)=>cov[i]<.35).map(p=>p.n)}}
+function gameDraw(key,mode){const run=openPlay('Draw: '+TEMPLATES[key].name+(mode==='trace'?' (trace)':''));const P=prepTemplate(key);const body=$('#pbody');
+ body.innerHTML='<div class="dwrap">'+(mode==='copy'?'<div class="ref"><canvas id="refc" aria-label="Picture to copy"></canvas></div>':'')+
+  '<div class="pad"><canvas id="padc" aria-label="Drawing area: draw with your finger"></canvas></div>'+
+  '<div class="score"><span>Left</span><div class="bar"><i id="bl" style="width:0;background:var(--amb)"></i></div><b id="vl">0%</b><span>Right</span><div class="bar"><i id="br" style="width:0;background:var(--cy)"></i></div><b id="vr">0%</b></div>'+
+  '<div class="tools"><button id="undo">↶ Undo</button><button id="clr">Clear</button><button class="go" id="fin">Finish</button></div></div>';
+ const dpr=Math.min(3,window.devicePixelRatio||1);const pad=$('#padc'),wrap=pad.parentElement;
+ const S0=Math.floor(Math.min(wrap.clientWidth,wrap.clientHeight)-4);pad.style.width=pad.style.height=S0+'px';pad.width=pad.height=S0*dpr;
+ const ctx=pad.getContext('2d');ctx.scale(dpr,dpr);const box=[S0*.04,S0*.04,S0*.92];const tol=mode==='trace'?.045:.08;
+ if(mode==='copy'){const rc=$('#refc');const rs=rc.parentElement.clientHeight;rc.width=rc.height=rs*dpr;rc.style.width=rc.style.height=rs+'px';const c2=rc.getContext('2d');c2.scale(dpr,dpr);drawTemplate(c2,P,[rs*.04,rs*.04,rs*.92],{color:'#111',w:Math.max(2,rs/90)})}
+ const strokes=[];let cur=null;const t0=performance.now();let lastHint=0,sc={total:0,L:0,R:0};
+ const paint=(overlay)=>{ctx.clearRect(0,0,S0,S0);
+  if(mode==='trace')drawTemplate(ctx,P,box,{color:'#c9d3ea',w:Math.max(3,S0/70)});
+  else{ctx.save();ctx.setLineDash([6,8]);ctx.strokeStyle='#d5dbe8';ctx.lineWidth=1.5;ctx.strokeRect(box[0],box[1],box[2],box[2]);ctx.beginPath();ctx.moveTo(S0/2,box[1]);ctx.lineTo(S0/2,box[1]+box[2]);ctx.stroke();ctx.restore()}
+  ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#14213d';ctx.lineWidth=Math.max(3,S0/110);
+  for(const s of strokes){ctx.beginPath();s.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);ctx.stroke()}
+  if(overlay){P.pts.forEach((p,i)=>{ctx.fillStyle=overlay.hit[i]?'rgba(34,160,90,.55)':'rgba(230,50,50,.8)';ctx.beginPath();ctx.arc(box[0]+p.x*box[2],box[1]+p.y*box[2],Math.max(2,S0/170),0,7);ctx.fill()})}};
+ const rescore=()=>{sc=scoreDrawing(P,strokes,box,tol);$('#bl').style.width=pct(sc.L)+'%';$('#vl').textContent=pct(sc.L)+'%';$('#br').style.width=pct(sc.R)+'%';$('#vr').textContent=pct(sc.R)+'%';
+  $('#pstat').textContent='Done: '+pct(sc.total)+'%';hud({title:TEMPLATES[key].name,pct:pct(sc.total),left:pct(sc.L),right:pct(sc.R)});
+  const now=performance.now();if(sc.total>.2&&sc.R-sc.L>.25&&now-lastHint>15000){lastHint=now;edge('L');vib(150);say('Look at the left side of the picture. Something is missing on the left.')}};
+ paint();say(TEMPLATES[key].say+(mode==='copy'?' Draw inside the box.':''));hud({title:TEMPLATES[key].name,pct:0,left:0,right:0},true);
+ const pos=e=>{const b=pad.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ let moveT=0;
+ pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur);paint()};
+ pad.onpointermove=e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs)cur.push(pos(ev));paint();if(performance.now()-moveT>400){moveT=performance.now();rescore()}};
+ pad.onpointerup=pad.onpointercancel=()=>{if(cur){cur=null;rescore()}};
+ $('#undo').onclick=()=>{strokes.pop();paint();rescore()};$('#clr').onclick=()=>{strokes.length=0;paint();rescore()};
+ $('#fin').onclick=()=>{if(!strokes.length){say('Draw something first.');return}sc=scoreDrawing(P,strokes,box,tol);paint(sc);
+  // picture of the drawing for the history and the report
+  const th=document.createElement('canvas');th.width=th.height=220;const tc=th.getContext('2d');tc.fillStyle='#fff';tc.fillRect(0,0,220,220);tc.drawImage(pad,0,0,220,220);
+  const R={game:'draw',title:'Draw: '+TEMPLATES[key].name,tpl:key,mode,t:Date.now(),L:sc.L,R:sc.R,score:sc.total,acc:sc.acc,missing:sc.missing,dur:(performance.now()-t0)/1000,thumb:th.toDataURL('image/jpeg',.7)};
+  finishResult(R);
+  later(run,2200,()=>showResult(R,'<div class="card"><img src="'+R.thumb+'" alt="Your drawing" style="width:160px;border-radius:8px;float:right;margin-left:10px"><div class="k">Accuracy (ink on the picture lines): '+pct(sc.acc)+'%<br>'+
+   (sc.missing.length?'Missing or small: <b style="color:var(--ink)">'+esc(sc.missing.join(', '))+'</b>':'Nothing missing!')+'<br>Time: '+Math.round(R.dur)+' s. Green dots = drawn, red dots = missing.</div><div style="clear:both"></div></div>'))};
+ run.cleanup=()=>{}}
+
+/* ============ TODAY ============ */
+async function renderToday(){const {d:ev,ex}=todayEvents();const c=k=>ev.filter(e=>e.kind===k);
+ const res=S.results.filter(r=>r.t>=midnight());const lt=c('head_turn').filter(e=>e.latency_s);
+ const kp=[['🍽️',c('meal_start').length,'meals'+(c('meal_cue').length?' · '+c('meal_cue').length+' left-half reminders':'')],
+  ['📖',c('read_text').length,'things read'],['👂',c('head_turn').length+' / '+(c('head_turn').length+c('no_turn').length),'calls and cues answered with a head turn'],
+  ['⏱️',lt.length?avg(lt.map(e=>e.latency_s)).toFixed(1)+' s':'-','average time to turn the head'],
+  ['⚠️',ev.filter(e=>(e.kind==='hazard'||e.kind==='wall_left'||e.kind==='person_left')&&e.side==='left').length,'warnings on the left'],
+  ['🎮',res.length,'games played'+(res.length?' · left '+pct(avg(res.map(r=>r.L)))+'%':'')]];
+ $('#today').innerHTML=(ex?'<p class="k"><span class="ex" style="margin:0 6px 0 0">Example</span>Real numbers appear when the app is opened from the glasses.</p>':'')+
+  '<div class="kpis">'+kp.map(k=>'<div class="kpi"><div class="v">'+k[0]+' '+k[1]+'</div><div class="l">'+k[2]+'</div></div>').join('')+'</div>';
+ const reads=c('read_text').filter(e=>e.text).reverse();
+ $('#reads').innerHTML=reads.length?reads.map(e=>'<div><span class="em">📄</span><div style="flex:1"><div>'+esc(e.text)+'</div><div class="k">'+new Date(e.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+(ex?'<span class="ex">Example</span>':'')+'</div></div><button class="btn sec" style="width:auto;padding:8px 12px" data-say="'+esc(e.text)+'" aria-label="Read aloud">🔊</button></div>').join(''):'<div class="k">Nothing read yet today.</div>';
+ $$('#reads [data-say]').forEach(b=>b.onclick=()=>phoneSay(b.dataset.say));
+ const sn=await getSnaps();const faces=ev.filter(e=>e.kind==='face_seen'&&e.name);
+ let html='';
+ if(sn.d.length){const byDay={};sn.d.forEach(s=>{const k=new Date(s.t*1000).toLocaleDateString([], {weekday:'long',day:'numeric',month:'short'});(byDay[k]=byDay[k]||[]).push(s)});
+  html=Object.entries(byDay).map(([d,l])=>'<h3 style="margin-top:12px">'+esc(d)+'</h3><div class="thumbs">'+l.map(s=>'<figure><a href="/snap/'+encodeURIComponent(s.name)+'.jpg"><img loading="lazy" src="/snap/'+encodeURIComponent(s.name)+'_ai.jpg" alt=""></a><figcaption>'+esc(s.moment||(s.objects||[]).join(', ')||'photo')+'<br><span class="k">'+new Date(s.t*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</span></figcaption></figure>').join('')+'</div>').join('')}
+ else html='<div class="card k">'+(LIVE?'No memories saved yet. Press "Save a memory" in Live, or the glasses save important moments by themselves.':'Photos are kept on the glasses. Open the app from the glasses (Home) to see them.')+'</div>';
+ if(faces.length)html+='<div class="card"><h3>People met today'+(ex?'<span class="ex">Example</span>':'')+'</h3>'+[...new Set(faces.map(f=>f.name))].map(n=>{const f=faces.filter(x=>x.name===n);return '<div class="k">🧑 '+esc(n)+': seen '+f.length+'× , last at '+new Date(f[f.length-1].t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' on the '+esc(f[f.length-1].side||'-')+'</div>'}).join('')+'</div>';
+ $('#album').innerHTML=html}
+
+/* ============ PROGRESS ============ */
+function progressData(){const real=S.results.filter(r=>!r.ex&&r.t>Date.now()-7*DAY);if(real.length||!S.set.demo)return{d:real,ex:0};return{d:exampleResults(),ex:1}}
+function renderProgress(){const {d,ex}=progressData();
+ $('#pex').innerHTML=ex?'<span class="ex">Example</span>':'';
+ const L=avg(d.map(r=>r.L)),R=avg(d.map(r=>r.R)),ai=(R-L)/((R+L)||1);
+ $('#pk').innerHTML=[[d.length,'games in 7 days'],[pct(L)+'%','left side noticed'],[pct(R)+'%','right side noticed'],[ai.toFixed(2),'neglect index (R−L)/(R+L), 0 = balanced']].map(k=>'<div class="kpi"><div class="v">'+k[0]+'</div><div class="l">'+k[1]+'</div></div>').join('');
+ $('#chart').innerHTML=chartSVG(d);
+ $('#pnote').textContent=d.length?'Bars: average share found on each side per day, from all games. The index falls toward 0 when the left side catches up.':'Play games to see your progress here.';
+ const all=(ex?d:S.results).slice().reverse();
+ $('#hist').innerHTML=all.length?all.slice(0,40).map(resRow).join(''):'<div class="card k">No results yet.</div>'}
+function chartSVG(d){const W=640,H=250,pl=34,pb=40,pt=14;const days=[];for(let i=6;i>=0;i--){const t=midnight()-i*DAY;days.push({t,L:[],R:[]})}
+ d.forEach(r=>{const di=days.findIndex(x=>r.t>=x.t&&r.t<x.t+DAY);if(di>=0){days[di].L.push(r.L);days[di].R.push(r.R)}});
+ const cw=(W-pl-10)/7,bw=Math.min(22,cw*.32);let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Left and right scores for the last 7 days">';
+ for(let g=0;g<=4;g++){const y=pt+(H-pt-pb)*(1-g/4);s+='<line x1="'+pl+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'" stroke="#2a335a" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(y+4)+'" fill="#9AA3BD" font-size="11" text-anchor="end">'+g*25+'</text>'}
+ const pts=[];
+ days.forEach((x,i)=>{const cx=pl+cw*i+cw/2;const lab=new Date(x.t).toLocaleDateString([], {weekday:'short'});s+='<text x="'+cx+'" y="'+(H-pb+16)+'" fill="#9AA3BD" font-size="12" text-anchor="middle">'+lab+'</text>';
+  if(!x.L.length)return;const l=avg(x.L),r=avg(x.R),hL=(H-pt-pb)*l,hR=(H-pt-pb)*r;
+  s+='<rect x="'+(cx-bw-1)+'" y="'+(H-pb-hL)+'" width="'+bw+'" height="'+hL+'" rx="3" fill="#FFAA3C"><title>Left '+pct(l)+'%</title></rect><rect x="'+(cx+1)+'" y="'+(H-pb-hR)+'" width="'+bw+'" height="'+hR+'" rx="3" fill="#3DD6F5"><title>Right '+pct(r)+'%</title></rect>';
+  pts.push([cx,(r-l)/((r+l)||1)])});
+ s+='<rect x="'+pl+'" y="'+(H-16)+'" width="12" height="12" rx="2" fill="#FFAA3C"/><text x="'+(pl+17)+'" y="'+(H-6)+'" fill="#EEF1F8" font-size="12">Left</text><rect x="'+(pl+64)+'" y="'+(H-16)+'" width="12" height="12" rx="2" fill="#3DD6F5"/><text x="'+(pl+81)+'" y="'+(H-6)+'" fill="#EEF1F8" font-size="12">Right</text>';
+ if(pts.length)s+='<text x="'+(W-6)+'" y="'+(H-6)+'" fill="#9AA3BD" font-size="12" text-anchor="end">Index: '+pts.map(p=>p[1].toFixed(2)).join(' → ')+'</text>';
+ return s+'</svg>'}
+
+/* ============ CAREGIVER ============ */
+function agoWords(sec){sec=Math.max(0,sec);if(sec<90)return'just now';if(sec<5400)return Math.round(sec/60)+' min ago';if(sec<129600)return Math.round(sec/3600)+' h ago';return Math.round(sec/86400)+' days ago'}
+async function renderCare(){const {d,ex}=await getMemory();const items=Object.entries(d||{}).filter(([k])=>k!=='person').sort((a,b)=>b[1].t-a[1].t);
+ $('#stuff').innerHTML=(ex?'<p class="k" style="margin:0 0 4px"><span class="ex" style="margin:0 6px 0 0">Example</span>The real list comes from the glasses camera.</p>':'')+(items.length?items.slice(0,20).map(([k,v])=>{
+  const side=v.x==null?'':v.x<-.25?'on the left':v.x>.25?'on the right':'straight ahead';
+  return '<div><span class="em">'+(EMO[k]||'📦')+'</span><div style="flex:1"><b>'+esc(k==='cell phone'?'phone':k)+'</b><div class="k">Seen '+agoWords(Date.now()/1000-v.t)+(v.ref?', near the '+esc(v.ref):'')+(side?', '+side+' of the view':'')+'</div></div></div>'}).join(''):'<div class="k">'+(LIVE?'Nothing remembered yet: the glasses remember things they see.':'Open the app from the glasses to see where your things were last seen.')+'</div>');
+ $('#salert').checked=!!S.set.alerts;
+ $('#alertnote').innerHTML=LIVE?'Alerts show on this phone while this page is open. For alerts on a caregiver phone when the app is closed, the glasses can send them to the free <b>ntfy</b> app, channel <b>'+esc(S.set.topic)+'</b> (coming in the next glasses update).':
+  'Alerts need the app opened from the glasses (Home → Open my glasses). Caregiver phone channel for the next glasses update: <b>'+esc(S.set.topic)+'</b>.';
+ const al=S.alerts.length?S.alerts:(S.set.demo?EX_EVENTS().filter(e=>ALERT_RULES.some(([f])=>f(e))).map(e=>({t:e.t,msg:ALERT_RULES.find(([f])=>f(e))[1],ex:1})).map(a=>(typeof a.msg==='function'&&(a.msg='Close danger on the left: door'),a)):[]);
+ $('#alerts').innerHTML=al.length?al.slice(0,15).map(a=>'<div><span class="em">🔔</span><div style="flex:1">'+esc(a.msg)+'<div class="k">'+new Date(a.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})+(a.ex?'<span class="ex">Example</span>':'')+'</div></div></div>').join(''):'<div class="k">No alerts.</div>'}
+$('#salert').onchange=async e=>{S.set.alerts=e.target.checked;save();if(S.set.alerts&&'Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}};
+
+/* ============ CLINICIAN REPORT ============ */
+$('#openrep').onclick=()=>{const {d,ex}=progressData();const ev=todayEvents();const by={};d.forEach(r=>(by[r.game]=by[r.game]||[]).push(r));
+ const rows=Object.entries(by).map(([g,l])=>{const L=avg(l.map(r=>r.L)),R=avg(l.map(r=>r.R));return '<tr><td>'+esc(l[0].title.replace(/:.*/,''))+'</td><td>'+l.length+'</td><td>'+pct(avg(l.map(r=>r.score)))+'%</td><td>'+pct(L)+'%</td><td>'+pct(R)+'%</td><td>'+((R-L)/((R+L)||1)).toFixed(2)+'</td></tr>'}).join('');
+ const fi=d.filter(r=>r.game==='find');const draws=d.filter(r=>r.game==='draw');
+ const c=k=>ev.d.filter(e=>e.kind===k).length;
+ const from=new Date(Date.now()-6*DAY).toLocaleDateString(),to=new Date().toLocaleDateString();
+ const text='NeuroVision weekly report '+from+' - '+to+(S.set.name?' - '+S.set.name:'')+(ex?' (EXAMPLE DATA)':'')+'\nGames: '+d.length+'. Left noticed '+pct(avg(d.map(r=>r.L)))+'%, right '+pct(avg(d.map(r=>r.R)))+'%.'+
+  (fi.length?'\nFind it reaction time: left '+avg(fi.map(r=>r.rtL)).toFixed(1)+' s, right '+avg(fi.map(r=>r.rtR)).toFixed(1)+' s.':'')+'\nToday: meals '+c('meal_start')+', read '+c('read_text')+', head turns '+c('head_turn')+', missed turns '+c('no_turn')+'.';
+ $('#repin').innerHTML='<div class="nop"><button id="rprint">Print / Save PDF</button><button id="rshare">Share</button><button id="rclose">Close</button></div>'+
+  '<h1 style="color:#111">NeuroVision weekly report</h1><p>'+esc(from)+' – '+esc(to)+(S.set.name?' · Patient: <b>'+esc(S.set.name)+'</b>':'')+(ex?' · <b style="color:#b45309">EXAMPLE DATA (not a real patient)</b>':'')+'</p>'+
+  '<h3>Training games</h3><table><tr><th>Game</th><th>Played</th><th>Score</th><th>Left</th><th>Right</th><th>Index</th></tr>'+(rows||'<tr><td colspan=6>No games yet</td></tr>')+'</table>'+
+  (fi.length?'<p>Find it, mean time to find: left <b>'+avg(fi.map(r=>r.rtL)).toFixed(1)+' s</b>, right <b>'+avg(fi.map(r=>r.rtR)).toFixed(1)+' s</b>.</p>':'')+
+  '<div style="background:#0B0F1E;border-radius:10px;padding:8px">'+chartSVG(d)+'</div>'+
+  '<h3 style="margin-top:14px">Daily life (glasses, today)'+(ev.ex?' – example':'')+'</h3><table><tr><td>Meals</td><td>'+c('meal_start')+' (left-half reminders '+c('meal_cue')+')</td></tr><tr><td>Things read</td><td>'+c('read_text')+'</td></tr><tr><td>Head turns after a cue / missed</td><td>'+c('head_turn')+' / '+c('no_turn')+'</td></tr><tr><td>Warnings on the left</td><td>'+ev.d.filter(e=>e.side==='left'&&/hazard|wall|person/.test(e.kind)).length+'</td></tr><tr><td>SOS</td><td>'+c('help')+'</td></tr></table>'+
+  (draws.length?'<h3>Drawings</h3><div style="display:flex;gap:8px;flex-wrap:wrap">'+draws.filter(r=>r.thumb).slice(-8).map(r=>'<figure style="margin:0;width:140px;font-size:12px"><img src="'+r.thumb+'" style="width:140px;border:1px solid #ddd;border-radius:6px"><figcaption>'+esc(r.title)+' '+pct(r.score)+'% (L '+pct(r.L)+' / R '+pct(r.R)+')'+(r.missing&&r.missing.length?'<br>missing: '+esc(r.missing.join(', ')):'')+'</figcaption></figure>').join('')+'</div>':'')+
+  '<p style="font-size:12px;color:#555;margin-top:18px">Neglect index = (R−L)/(R+L) of the share of targets noticed on each side; 0 = balanced, positive = left side missed more. Research prototype, not a validated clinical test; scores are for training follow-up and discussion with the therapist.</p>';
+ $('#report').classList.add('on');
+ $('#rclose').onclick=()=>$('#report').classList.remove('on');$('#rprint').onclick=()=>window.print();
+ $('#rshare').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'NeuroVision weekly report',text});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(text);toast('Report text copied. Paste it in a message.')}catch(e){download('neurovision_report.txt',text,'text/plain')}}};
+
+/* ============ start ============ */
+renderHome();
+if(LIVE){pullLive().then(()=>{renderHome();pollState()});setInterval(()=>{pullLive().then(pollState)},3000)}
+if(QS.get('tab'))tab(QS.get('tab'));
+</script></body></html>
