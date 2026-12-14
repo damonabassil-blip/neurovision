@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroVision app</title>
+<meta name="claude:search" content="Home page of the NeuroVision smart glasses app. It explains what the glasses do and opens the live glasses app (camera view, memories album, chat with the glasses' assistant, activity) on the same Wi-Fi. Dark page with a large stylised eye, amber and cyan accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0F1E;--ink:#EEF1F8;--mut:#9AA3BD;--amb:#FFAA3C;--cy:#3DD6F5;--card:#141A33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",Arial,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,7vw,52px)}h2{font-size:26px;margin-bottom:12px}
+main{max-width:1100px;margin:auto;padding:0 18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:62vh;padding:28px 0}
+.hero p{color:var(--mut);font-size:18px;max-width:34em}
+svg{width:100%;height:auto}
+.open{background:var(--card);border-radius:16px;padding:18px;margin-top:18px}
+label{display:block;color:var(--mut);font-size:14px;margin-bottom:6px}
+input{width:100%;font:16px "Red Hat Text",Arial;padding:12px;border-radius:10px;border:1px solid #2a335a;background:#0B0F1E;color:var(--ink)}
+a.btn{display:block;text-align:center;margin-top:12px;padding:15px;border-radius:12px;background:var(--amb);color:#111;font-weight:600;text-decoration:none;font-size:18px}
+a.btn:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:20px 0 30px}
+.f{background:var(--card);border-radius:14px;padding:16px}.f b{display:block;color:var(--cy);margin-bottom:4px}
+ol{padding-left:20px;color:var(--mut)}ol b{color:var(--ink)}
+footer{color:var(--mut);font-size:13px;padding:24px 0 40px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:340px;margin:auto}}
+</style></head><body><main>
+<section class="hero">
+<div><h1>NeuroVision</h1><p>Smart glasses that help you notice your left side again: they find things, read for you, warn you about obstacles and remember the important moments of your day.</p>
+<div class="open"><label for="addr">Your glasses' address (same Wi-Fi as the glasses)</label>
+<input id="addr" value="raspberrypi.local" autocomplete="off" inputmode="url">
+<a class="btn" id="go" href="http://raspberrypi.local:8080/app">Open my glasses</a></div></div>
+<svg viewBox="0 0 400 300" role="img" aria-label="NeuroVision eye logo">
+<defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0B0F1E"/><stop offset=".45" stop-color="#0B0F1E" stop-opacity="0"/></linearGradient>
+<radialGradient id="iris"><stop offset="0" stop-color="#3DD6F5"/><stop offset="1" stop-color="#1b6f87"/></radialGradient></defs>
+<path d="M20 150 Q200 20 380 150 Q200 280 20 150Z" fill="none" stroke="#FFAA3C" stroke-width="14"/>
+<circle cx="200" cy="150" r="62" fill="url(#iris)"/><circle cx="200" cy="150" r="24" fill="#0B0F1E"/><circle cx="216" cy="134" r="9" fill="#EEF1F8"/>
+<rect x="0" y="0" width="400" height="300" fill="url(#fade)"/>
+<path d="M60 150 l26 -18 v36z" fill="#FFAA3C"/></svg>
+</section>
+<h2>What the app does</h2>
+<div class="grid" id="feat"></div>
+<h2>Put it on your phone</h2>
+<ol><li><b>Turn on the glasses</b> and connect your phone to the same Wi-Fi or hotspot.</li>
+<li>Press <b>Open my glasses</b>. If it does not open, type the number the glasses' Pi shows (for example 192.168.1.201) in the box.</li>
+<li>In your browser menu choose <b>Add to Home screen</b>: NeuroVision then opens like an app.</li></ol>
+<footer>NeuroVision prototype, MCE 569 final project. Photos and memories stay on the glasses' own memory card.</footer>
+</main>
+<script>{
+const F=[["Live view","See what the glasses see, with what the AI recognises and what it tells you."],
+["Ask anything","Talk or type: read this for me, where are my keys, what is on my left."],
+["Memories album","Important moments saved with a photo: things found, people met, text read."],
+["Safety alerts","Obstacles and people coming toward you, left side first."],
+["Activity","What happened today: searches, head turns, plate checks, alerts."]];
+document.getElementById('feat').innerHTML=F.map(f=>'<div class="f"><b>'+f[0]+'</b>'+f[1]+'</div>').join('');
+const a=document.getElementById('addr'),g=document.getElementById('go');
+const clean=v=>v.trim().replace(/^https?:\/\//,'').replace(/[:/].*$/,'')||'raspberrypi.local';
+const set=()=>{g.href='http://'+clean(a.value)+':8080/app'};
+try{const s=localStorage.getItem('nv-addr');if(s)a.value=s}catch(e){}
+set();a.addEventListener('input',()=>{set();try{localStorage.setItem('nv-addr',a.value)}catch(e){}});
+}</script></body></html>
