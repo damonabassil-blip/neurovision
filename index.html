@@ -107,7 +107,6 @@ svg{display:block;width:100%;height:auto}
  <h2>Settings</h2>
  <div class="card">
   <label for="sname">Name</label><input id="sname" autocomplete="off" placeholder="Your name">
-  <label for="svoice">Game voice</label><select id="svoice"><option value="auto">Glasses speaker when connected, else phone</option><option value="phone">Phone speaker</option><option value="off">No voice</option></select>
   <div class="sw"><span>Show example data until real data exists</span><input type="checkbox" id="sdemo"></div>
   <button class="btn sec" id="export">Download all my data (JSON)</button>
   <button class="btn sec" id="wipe">Delete game results on this phone</button>
@@ -223,12 +222,12 @@ async function api(path,body,ms=2500){
   return (r.headers.get('content-type')||'').includes('json')?r.json():r.text()}finally{clearTimeout(t)}}
 let gSay=null;   // null = not tried yet, true = glasses speak, false = glasses have no game voice yet
 let glassesOn=false;
+// v3: the phone NEVER speaks. The GLASSES guide the patient (voice + HUD); the phone only shows the words on screen.
 async function say(text,urgent){
  const g=$('#gsay');if(g&&$('#play').classList.contains('on'))g.textContent=text;
- if(S.set.voice==='off')return;
- if(LIVE&&S.set.voice==='auto'&&gSay!==false){try{await api('/api/game/say',{text,urgent:!!urgent});gSay=true;return}catch(e){gSay=false}}
- phoneSay(text)}
-function phoneSay(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+ if(LIVE&&gSay!==false){try{await api('/api/game/say',{text,urgent:!!urgent});gSay=true}catch(e){gSay=false}}}
+// tell the glasses that training starts / stops, so they switch on and start guiding and watching
+function glassesGame(on,info){if(LIVE)api(on?'/api/game/start':'/api/game/stop',info||{}).catch(()=>{})}
 let hudT=0;
 function hud(o,force){if(!LIVE)return;const n=Date.now();if(!force&&n-hudT<700)return;hudT=n;api('/api/game/hud',o).catch(()=>{})}
 let AC=null;
@@ -240,7 +239,7 @@ function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 /* ============ tabs ============ */
 function tab(n){$$('nav.bot button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));$$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+n));
- window.scrollTo(0,0);if(n==='prog')renderProgress();if(n==='today')renderToday();if(n==='care')renderCare();if(n==='games')renderGames();if(n==='home')renderHome()}
+ window.scrollTo(0,0);if(n==='prog')renderProgress();if(n==='today')renderToday();if(n==='care')renderCare();if(n==='games'){renderGames();glassesGame(true,{game:'menu'})}if(n==='home')renderHome()}
 $$('nav.bot button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)tab(g.dataset.go)});
 
@@ -295,14 +294,13 @@ function renderHome(){
   (res.length?res.length+' game'+(res.length>1?'s':'')+' played, left side score '+pct(avg(res.map(r=>r.L)))+'%':'No game played yet today.')+
   ' '+summaryLine(ev.d)+'</div>';
  const a=esc(S.set.addr);
- $('#connbox').innerHTML=LIVE?'<h3>Glasses</h3><div class="k">This app is running from the glasses. Game voice and progress go through the glasses'+
-   (gSay===false?' (the glasses software has no game voice yet, so the phone speaks)':'')+'.</div>':
-  '<h3>Use with the glasses</h3><div class="k">All games work on this phone alone. To play with the glasses (voice in the glasses, score on the glasses display, results saved on the glasses), connect the phone to the same Wi-Fi and open:</div>'+
+ $('#connbox').innerHTML=LIVE?'<h3>Glasses</h3><div class="k">This app is running from the glasses. In Training games the glasses switch on, guide you with their voice and display, and save the results'+
+   (gSay===false?' (coming in the next glasses update; until then the guide words show on the phone screen)':'')+'.</div>':
+  '<h3>Use with the glasses</h3><div class="k">The glasses guide the training games: they talk to you, watch, show your score on their display and save the results. Connect the phone to the same Wi-Fi as the glasses and open:</div>'+
   '<label for="addr">Glasses address</label><input id="addr" value="'+a+'" inputmode="url" autocomplete="off"><a class="btn cy" id="golive" href="#">Open my glasses</a>';
  const ad=$('#addr');if(ad){const set=()=>{const v=ad.value.trim().replace(/^https?:\/\//,'').replace(/[:/].*$/,'')||'raspberrypi.local';$('#golive').href='http://'+v+':8080/app';S.set.addr=ad.value;save();try{localStorage.setItem('nv-addr',ad.value)}catch(e){}};ad.oninput=set;set()}
- $('#sname').value=S.set.name;$('#svoice').value=S.set.voice;$('#sdemo').checked=!!S.set.demo}
+ $('#sname').value=S.set.name;$('#sdemo').checked=!!S.set.demo}
 $('#sname').oninput=e=>{S.set.name=e.target.value.trim().slice(0,30);save();$('#hello').textContent='Hello'+(S.set.name?' '+S.set.name:'')};
-$('#svoice').onchange=e=>{S.set.voice=e.target.value;save()};
 $('#sdemo').onchange=e=>{S.set.demo=e.target.checked;save();renderHome()};
 $('#wipe').onclick=()=>{if(confirm('Delete all game results saved on this phone?')){S.results=[];save();renderHome()}};
 $('#export').onclick=()=>download('neurovision_data_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({results:S.results,alerts:S.alerts,events:LV.events},null,1),'application/json');
@@ -323,7 +321,7 @@ async function pollState(){if(!LIVE)return;const s=LV.state;if(!s||!s.mode)retur
 /* ============ GAMES list ============ */
 const TPLS={clock:'🕐 Clock',house:'🏠 House',flower:'🌼 Flower',butterfly:'🦋 Butterfly',face:'🙂 Face'};
 function renderGames(){
- $('#gnote').textContent=LIVE?'Voice and score also go to the glasses.':'Playing on the phone alone: the phone speaks. Open the app from the glasses (Home) to use the glasses voice and display.';
+ $('#gnote').textContent=LIVE?'The glasses guide you: listen to them and look at their display.':'The glasses guide these games. Open the app from the glasses (Home, Open my glasses). Without the glasses, the guide words only show on the phone screen.';
  $('#tplchips').innerHTML=Object.entries(TPLS).map(([k,v])=>'<button data-t="'+k+'" class="'+(S.set.tpl===k?'on':'')+'">'+v+'</button>').join('');
  $$('#tplchips button').forEach(b=>b.onclick=()=>{S.set.tpl=b.dataset.t;save();renderGames()});
  $$('#modechips button').forEach(b=>{b.classList.toggle('on',b.dataset.m===S.set.mode);b.onclick=()=>{S.set.mode=b.dataset.m;save();renderGames()}});
@@ -338,11 +336,11 @@ $$('[data-game]').forEach(b=>b.onclick=()=>startGame(b.dataset.game));
 let RUN=null;
 function openPlay(title){RUN={on:true,timers:[]};$('#ptitle').textContent=title;$('#pstat').textContent='';$('#gsay').textContent='';$('#pbody').innerHTML='';$('#play').classList.add('on');document.body.style.overflow='hidden';
  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}return RUN}
-function closePlay(){if(RUN){RUN.on=false;RUN.timers.forEach(clearTimeout);RUN.cleanup&&RUN.cleanup()}RUN=null;$('#play').classList.remove('on');document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}hud({clear:true},true);renderGames()}
+function closePlay(){if(RUN){RUN.on=false;RUN.timers.forEach(clearTimeout);RUN.cleanup&&RUN.cleanup()}RUN=null;$('#play').classList.remove('on');document.body.style.overflow='';hud({clear:true},true);glassesGame(false);renderGames()}
 $('#quit').onclick=closePlay;
 function later(run,ms,f){const h=setTimeout(()=>{if(run.on)f()},ms);run.timers.push(h);return h}
 function edge(side){const b=$('#pbody');let el=b.querySelector('.edge'+side);if(!el){el=document.createElement('div');el.className='edge'+side;b.appendChild(el)}el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
-function startGame(g){if(g==='find')gameFind();else if(g==='stars')gameStars();else gameDraw(S.set.tpl,S.set.mode)}
+function startGame(g){glassesGame(true,{game:g,tpl:S.set.tpl,mode:S.set.mode});if(g==='find')gameFind();else if(g==='stars')gameStars();else gameDraw(S.set.tpl,S.set.mode)}
 function finishResult(R){R.ai=(R.R-R.L)/((R.R+R.L)||1);S.results.push(R);S.results=S.results.slice(-300);save();
  if(LIVE){const {thumb,...small}=R;api('/api/game/result',Object.assign(small,{thumb:R.thumb||''}),5000).catch(()=>{})}
  hud({title:R.title,pct:pct(R.score),left:pct(R.L),right:pct(R.R),done:true},true)}
@@ -526,9 +524,8 @@ async function renderToday(){const {d:ev,ex}=todayEvents();const c=k=>ev.filter(
  $('#today').innerHTML=(ex?'<p class="k"><span class="ex" style="margin:0 6px 0 0">Example</span>Real numbers appear when the app is opened from the glasses.</p>':'')+
   '<div class="kpis">'+kp.map(k=>'<div class="kpi"><div class="v">'+k[0]+' '+k[1]+'</div><div class="l">'+k[2]+'</div></div>').join('')+'</div>';
  const reads=c('read_text').filter(e=>e.text).reverse();
- $('#reads').innerHTML=reads.length?reads.map(e=>'<div><span class="em">📄</span><div style="flex:1"><div>'+esc(e.text)+'</div><div class="k">'+new Date(e.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+(ex?'<span class="ex">Example</span>':'')+'</div></div><button class="btn sec" style="width:auto;padding:8px 12px" data-say="'+esc(e.text)+'" aria-label="Read aloud">🔊</button></div>').join(''):'<div class="k">Nothing read yet today.</div>';
- $$('#reads [data-say]').forEach(b=>b.onclick=()=>phoneSay(b.dataset.say));
- const sn=await getSnaps();const faces=ev.filter(e=>e.kind==='face_seen'&&e.name);
+ $('#reads').innerHTML=reads.length?reads.map(e=>'<div><span class="em">📄</span><div style="flex:1"><div>'+esc(e.text)+'</div><div class="k">'+new Date(e.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+(ex?'<span class="ex">Example</span>':'')+'</div></div></div>').join(''):'<div class="k">Nothing read yet today.</div>';
+  const sn=await getSnaps();const faces=ev.filter(e=>e.kind==='face_seen'&&e.name);
  let html='';
  if(sn.d.length){const byDay={};sn.d.forEach(s=>{const k=new Date(s.t*1000).toLocaleDateString([], {weekday:'long',day:'numeric',month:'short'});(byDay[k]=byDay[k]||[]).push(s)});
   html=Object.entries(byDay).map(([d,l])=>'<h3 style="margin-top:12px">'+esc(d)+'</h3><div class="thumbs">'+l.map(s=>'<figure><a href="/snap/'+encodeURIComponent(s.name)+'.jpg"><img loading="lazy" src="/snap/'+encodeURIComponent(s.name)+'_ai.jpg" alt=""></a><figcaption>'+esc(s.moment||(s.objects||[]).join(', ')||'photo')+'<br><span class="k">'+new Date(s.t*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</span></figcaption></figure>').join('')+'</div>').join('')}
